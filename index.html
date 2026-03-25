@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heretics · Content Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --surface3: #222222;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --red: #E8192C;
+    --red-dim: rgba(232,25,44,0.15);
+    --gold: #F5C518;
+    --gold-dim: rgba(245,197,24,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:16px; min-height:100vh; }
+
+  /* HEADER */
+  header { background:var(--surface); border-bottom:1px solid var(--border); padding:0 28px; display:flex; align-items:center; justify-content:space-between; height:64px; position:sticky; top:0; z-index:100; }
+  .logo { font-family:'Syne',sans-serif; font-weight:800; font-size:17px; letter-spacing:0.05em; color:var(--gold); display:flex; align-items:center; gap:10px; }
+  .logo-dot { width:9px; height:9px; background:var(--red); border-radius:50%; }
+  .header-right { display:flex; align-items:center; gap:8px; }
+
+  /* TABS */
+  .tabs { display:flex; gap:2px; padding:0 28px; border-bottom:1px solid var(--border); background:var(--surface); overflow-x:auto; }
+  .tab { padding:15px 20px; font-family:'Syne',sans-serif; font-size:13px; font-weight:600; letter-spacing:0.06em; color:#666; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; transition:all .15s; }
+  .tab:hover { color:#aaa; }
+  .tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+  .tab.hot { color:#ff4455; }
+  .tab.hot:hover { color:#ff6677; }
+  .tab.hot.active { color:#ff4455; border-bottom-color:#ff4455; }
+  .tab-badge { background:var(--surface3); color:#777; font-size:11px; padding:2px 7px; border-radius:10px; margin-left:6px; font-family:'DM Sans',sans-serif; }
+  .tab.active .tab-badge { background:var(--gold-dim); color:var(--gold); }
+  .tab.hot .tab-badge { background:rgba(255,68,85,0.15); color:#ff4455; }
+
+  /* TOOLBAR */
+  .toolbar { padding:16px 28px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--border); margin-bottom:20px; }
+  .search-wrap { position:relative; flex:1; min-width:220px; max-width:360px; }
+  .search-wrap input { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 14px 10px 40px; color:var(--text); font-size:14px; font-family:'DM Sans',sans-serif; outline:none; transition:border .15s; }
+  .search-wrap input:focus { border-color:var(--border2); }
+  .search-icon { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:14px; }
+  select { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 14px; color:var(--text); font-size:14px; font-family:'DM Sans',sans-serif; outline:none; cursor:pointer; }
+  select:focus { border-color:var(--border2); }
+  .toolbar-right { margin-left:auto; display:flex; gap:8px; }
+  .btn { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 16px; color:var(--text2); font-size:13px; font-family:'Syne',sans-serif; font-weight:600; letter-spacing:0.04em; cursor:pointer; transition:all .15s; }
+  .btn:hover { border-color:var(--border2); color:var(--text); }
+  .btn.primary { background:var(--red-dim); border-color:rgba(232,25,44,0.3); color:var(--red); }
+  .btn.primary:hover { background:rgba(232,25,44,0.25); }
+
+  /* KPI STRIP */
+  .kpi-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; padding:0 28px 24px; }
+  .kpi { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+  .kpi-label { font-size:11px; font-family:'Syne',sans-serif; font-weight:600; letter-spacing:0.08em; color:var(--text3); text-transform:uppercase; margin-bottom:10px; }
+  .kpi-value { font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; font-size:42px; font-weight:700; color:var(--text); line-height:1; }
+  .kpi-value.accent { color:var(--red); }
+  .kpi-value.gold { color:var(--gold); }
+  .kpi-sub { font-size:12px; color:var(--text3); margin-top:6px; }
+
+  /* MAIN CONTENT */
+  main { padding:0 0 40px; }
+
+  /* SECTION */
+  .section { margin-bottom:3px; }
+  .section-header {
+    display:flex; align-items:center; gap:0;
+    padding:0 28px;
+    cursor:pointer; user-select:none;
+    height:60px;
+  }
+  .section-count {
+    font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
+    font-weight:700; font-size:32px; line-height:1;
+    opacity:0.85; margin-right:16px; min-width:40px;
+  }
+  .section-name {
+    font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
+    font-weight:700; font-size:15px; letter-spacing:0.06em;
+    text-transform:uppercase; margin-right:18px;
+  }
+  .section-sep { width:1px; height:20px; background:rgba(0,0,0,0.25); margin-right:16px; }
+  .section-stats { font-size:13px; opacity:0.7; font-family:'DM Sans',sans-serif; }
+  .section-alerts { display:flex; gap:6px; margin-left:auto; }
+  .section-alert {
+    font-size:11px; font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
+    font-weight:700; padding:4px 10px; border-radius:3px;
+    background:rgba(0,0,0,0.2); letter-spacing:0.02em;
+  }
+  .section-chevron { color:rgba(0,0,0,0.35); font-size:11px; transition:transform .2s; margin-left:12px; }
+  .section-chevron.open { transform:rotate(90deg); }
+  .section-tasks { display:none; }
+  .section-tasks.open { display:block; }
+
+  /* TABLE */
+  .tasks-table { width:100%; border-collapse:collapse; }
+  .tasks-table th { font-family:'Syne',sans-serif; font-size:11px; font-weight:600; letter-spacing:0.07em; color:#888; text-align:left; padding:10px 28px; border-bottom:1px solid var(--border); background:var(--surface2); position:sticky; top:64px; }
+  .tasks-table td { padding:14px 28px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .tasks-table tr:nth-child(even) td { background:#1a1a1a; }
+  .tasks-table tr:nth-child(odd) td { background:#0a0a0a; }
+  .tasks-table tr:hover td { background:#252525 !important; }
+  .tasks-table tr.done td { opacity:0.4; }
+  .tasks-table tr.done .task-name { text-decoration:line-through; }
+
+  .task-name { font-weight:600; color:#f0f0f0; font-size:15px; }
+  .task-notes { font-size:12px; color:#666; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:320px; }
+  .task-notes-col { font-size:14px; color:#e0e0e0; line-height:1.4; }
+
+  /* BADGES */
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:4px 11px; border-radius:20px; font-size:12px; font-weight:500; white-space:nowrap; }
+  .badge-dot { width:5px; height:5px; border-radius:50%; }
+
+  /* STATUS BADGES */
+  .s-annual    { background:rgba(245,197,24,0.12); color:#c9a200; }
+  .s-nostart   { background:rgba(220,50,50,0.12); color:#cc4444; }
+  .s-writing   { background:rgba(80,130,255,0.12); color:#6699ff; }
+  .s-filming   { background:rgba(50,190,210,0.12); color:#30c0cc; }
+  .s-editing   { background:rgba(255,160,50,0.12); color:#ff9933; }
+  .s-validation{ background:rgba(180,100,255,0.12); color:#bb77ff; }
+  .s-done      { background:rgba(60,200,100,0.12); color:#44cc66; }
+
+  /* PRIO BADGES */
+  .p-high  { background:rgba(232,25,44,0.12); color:#E8192C; }
+  .p-med   { background:rgba(245,197,24,0.12); color:#c9a200; }
+  .p-low   { background:rgba(60,200,100,0.12); color:#44cc66; }
+
+  /* DEADLINE */
+  .dl-urgent { color:#E8192C; font-weight:600; font-size:14px; }
+  .dl-normal { color:#aaa; font-size:14px; }
+  .dl-empty  { color:#444; font-size:14px; }
+
+  /* RESP PILL */
+  .resp-pill { display:inline-flex; align-items:center; gap:5px; }
+  .resp-avatar { width:26px; height:26px; border-radius:50%; background:var(--surface3); border:1px solid var(--border2); display:inline-flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:10px; font-weight:700; color:#aaa; flex-shrink:0; }
+
+  /* FORMAT */
+  .fmt { font-size:13px; color:#888; }
+
+  /* WEEK VIEW */
+  .week-empty { padding:48px 28px; text-align:center; color:var(--text3); font-size:15px; }
+  .week-item { display:grid; grid-template-columns:110px 1fr auto; align-items:center; gap:18px; padding:16px 20px; background:var(--surface); border:1px solid var(--border); border-radius:10px; margin-bottom:10px; transition:border .15s; }
+  .week-item:hover { border-color:var(--border2); }
+  .week-item.urgent { border-left:3px solid var(--red); }
+  .week-date { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--red); }
+  .week-info .task-name { font-size:16px; }
+  .week-disc { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; }
+
+  /* DASHBOARD */
+  .dash-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+  .dash-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; }
+  .dash-card h3 { font-family:'Syne',sans-serif; font-size:12px; font-weight:600; letter-spacing:0.07em; color:#999; text-transform:uppercase; margin-bottom:16px; }
+  .dash-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+  .dash-row:last-child { border-bottom:none; }
+  .dash-label { flex:1; font-size:13px; color:#aaa; }
+  .dash-count { font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; font-weight:700; font-size:15px; color:#f0f0f0; }
+  .dash-bar-wrap { width:80px; height:4px; background:var(--surface3); border-radius:2px; overflow:hidden; }
+  .dash-bar { height:100%; border-radius:2px; background:var(--gold); transition:width .3s; }
+
+  /* RESP VIEW */
+  .resp-section { margin-bottom:28px; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .resp-header { display:flex; align-items:center; gap:16px; padding:20px 24px; background:var(--surface2); border-bottom:1px solid var(--border); }
+  .resp-avatar-big { width:44px; height:44px; border-radius:50%; background:var(--surface3); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; font-size:15px; font-weight:700; color:var(--gold); flex-shrink:0; }
+  .resp-name { font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; font-weight:700; font-size:17px; color:#f0f0f0; }
+  .resp-meta { font-size:13px; color:#666; margin-top:4px; }
+  .resp-tasks table th { position:static; background:var(--surface); color:#777; padding:9px 24px; font-size:11px; }
+  .resp-tasks table td { padding:13px 24px; }
+
+  /* HISTORIAL */
+  .log-row { display:grid; grid-template-columns:120px 1fr 140px 160px; gap:14px; padding:14px 20px; border-bottom:1px solid var(--border); align-items:center; }
+  .log-row:last-child { border-bottom:none; }
+  .log-date { font-size:12px; color:#666; font-family:'Syne',sans-serif; }
+  .log-task { font-size:14px; font-weight:500; color:#f0f0f0; }
+  .log-who { font-size:12px; color:#888; }
+  .log-change { font-size:12px; }
+  .lc-done { color:#44cc66; }
+  .lc-delay { color:#c9a200; }
+  .lc-added { color:#6699ff; }
+
+  /* SHEET LINK BANNER */
+  .sheet-banner { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px 28px; margin:0 28px 22px; display:flex; align-items:center; gap:18px; }
+  .sheet-banner-icon { font-size:30px; }
+  .sheet-banner h3 { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; margin-bottom:4px; }
+  .sheet-banner p { font-size:13px; color:var(--text3); }
+  .sheet-input { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:9px 14px; color:var(--text); font-size:13px; font-family:'DM Sans',sans-serif; width:380px; outline:none; }
+  .sheet-input:focus { border-color:var(--border2); }
+
+  /* RESPONSIVE */
+  @media (max-width:700px) {
+    .kpi-strip { grid-template-columns:1fr 1fr; }
+    .dash-grid { grid-template-columns:1fr; }
+    .log-row { grid-template-columns:1fr 1fr; }
+    .week-item { grid-template-columns:1fr; gap:6px; }
+    .tasks-table th:nth-child(n+5), .tasks-table td:nth-child(n+5) { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    HERETICS · CONTENT TRACKER
+  </div>
+  <div class="header-right">
+    <span style="font-size:11px;color:var(--text3);" id="last-updated"></span>
+  </div>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-view="dashboard">DASHBOARD</div>
+  <div class="tab" data-view="all">TODAS LAS TAREAS</div>
+  <div class="tab hot" data-view="week">⚡ ESTA SEMANA</div>
+  <div class="tab" data-view="resp">POR RESPONSABLE</div>
+  <div class="tab" data-view="marcas">POR MARCA</div>
+  <div class="tab" data-view="done">COMPLETADAS</div>
+  <div class="tab" data-view="log">HISTORIAL</div>
+</div>
+
+<div id="app"></div>
+
+<script>
+const DISCIPLINES = {
+  "Valorant":      { color:"#E8B4B8", text:"#5A1F24" },
+  "LEC":           { color:"#B8CCE4", text:"#1A3A5C" },
+  "LES":           { color:"#B8CCE4", text:"#1A3A5C" },
+  "Brawl":         { color:"#F9E4B7", text:"#5A3A00" },
+  "Creadores":     { color:"#F5CBA7", text:"#7A3800" },
+  "R6":            { color:"#A9CCE3", text:"#1A3A5C" },
+  "Marvel Rivals": { color:"#D7BDE2", text:"#4A1A6A" },
+};
+
+const STATUS_MAP = {
+  "Tareas anuales":   { cls:"s-annual",   label:"Anual" },
+  "No iniciada":      { cls:"s-nostart",  label:"Sin iniciar" },
+  "En curso guión":   { cls:"s-writing",  label:"En curso" },
+  "Falta grabar":     { cls:"s-filming",  label:"Falta grabar" },
+  "Falta editar":     { cls:"s-editing",  label:"Falta editar" },
+  "Falta validación": { cls:"s-validation",label:"Validación" },
+  "Completa":         { cls:"s-done",     label:"Completa" },
+};
+
+const PRIO_MAP = {
+  "🔴 Alta":  { cls:"p-high", label:"Alta" },
+  "🟡 Media": { cls:"p-med",  label:"Media" },
+  "🟢 Baja":  { cls:"p-low",  label:"Baja" },
+};
+
+const today = new Date(); today.setHours(0,0,0,0);
+const nextWeek = new Date(today); nextWeek.setDate(today.getDate()+7);
+
+function parseDate(s) {
+  if (!s) return null;
+  if (s instanceof Date) return s;
+  const p = s.split("/");
+  if (p.length===3) return new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0]));
+  return null;
+}
+
+function fmtDate(d) {
+  if (!d) return "";
+  return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`;
+}
+
+function isUrgent(dl) {
+  if (!dl) return false;
+  const d = parseDate(dl);
+  return d && d >= today && d <= nextWeek;
+}
+
+// DATA — (tarea, resp, prio, estado, fmt, plat, deadline, pub, notas, guion)
+// ─── GOOGLE SHEETS URLS ──────────────────────────────────────────────────────
+const SHEET_TAREAS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-ouX7dY8Q9e-gMZiDUJndLMJ1Sn3pQd2Ps71F_xOTrma16P83RlnaRh2-wGmHHg/pub?gid=1502253090&single=true&output=csv";
+const SHEET_MARCAS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-ouX7dY8Q9e-gMZiDUJndLMJ1Sn3pQd2Ps71F_xOTrma16P83RlnaRh2-wGmHHg/pub?gid=1855696720&single=true&output=csv";
+
+// CORS proxy — necesario cuando se abre como archivo local
+const PROXY = "https://corsproxy.io/?";
+
+async function fetchCSV(url) {
+  // Try direct first (works when hosted on a server)
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (r.ok) return await r.text();
+  } catch(e) {}
+  // Fallback to CORS proxy
+  const r = await fetch(PROXY + encodeURIComponent(url), { signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return await r.text();
+}
+
+// ─── CSV PARSER ───────────────────────────────────────────────────────────────
+function parseCSV(text) {
+  const lines = text.trim().split("\n").map(l => l.trim()).filter(l => l);
+
+  // Find the header row — it's the one that contains "Disciplina" or "Marca"
+  let headerIdx = 0;
+  for (let i = 0; i < Math.min(lines.length, 5); i++) {
+    if (lines[i].includes("Disciplina") || lines[i].includes("Marca")) {
+      headerIdx = i;
+      break;
+    }
+  }
+
+  const headers = splitCSVLine(lines[headerIdx]).map(h => h.trim());
+
+  return lines.slice(headerIdx + 1).map(line => {
+    const fields = splitCSVLine(line);
+    const row = {};
+    headers.forEach((h, i) => { row[h] = (fields[i] || "").trim(); });
+    return row;
+  }).filter(r => {
+    // Skip rows where all meaningful fields are empty
+    return Object.values(r).some(v => v && v.length > 0);
+  });
+}
+
+function splitCSVLine(line) {
+  const fields = [];
+  let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+      else { inQ = !inQ; }
+    } else if (ch === ',' && !inQ) {
+      fields.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  fields.push(cur);
+  return fields;
+}
+
+// ─── DATA STATE ──────────────────────────────────────────────────────────────
+let TASKS = [];
+let taskId = 0;
+let MARCAS_DATA = [];
+
+// Prio normaliser — sheet uses "Alta/Media/Baja", web uses emoji keys
+function normPrio(p) {
+  p = (p||"").trim();
+  if (p === "Alta"  || p === "🔴 Alta")  return "🔴 Alta";
+  if (p === "Media" || p === "🟡 Media") return "🟡 Media";
+  return "🟢 Baja";
+}
+
+function buildTasksFromRows(rows) {
+  TASKS = [];
+  taskId = 0;
+  let lastDisc = "";
+  rows.forEach(r => {
+    const disc = (r["Disciplina"] || "").trim() || lastDisc;
+    const tarea = (r["Tarea"] || "").trim();
+    if (!tarea) return; // skip rows with no task name
+    if (!DISCIPLINES[disc]) return; // skip unknown disciplines
+    lastDisc = disc;
+    const prio = normPrio(r["Prioridad"]);
+    TASKS.push({
+      id:       taskId++,
+      disc,
+      name:     tarea,
+      resp:     (r["Responsable"]  || "").trim(),
+      prio,
+      status:   (r["Estado"]       || "No iniciada").trim(),
+      fmt:      (r["Formato"]      || "").trim(),
+      plat:     (r["Plataforma"]   || "").trim(),
+      deadline: (r["Deadline"]     || "").trim() || null,
+      pub:      (r["Publicacion"]  || "").trim(),
+      notes:    (r["Notas"]        || "").trim(),
+      guion:    (r["Guion"]        || "").trim(),
+    });
+  });
+}
+
+const MARCA_COLOR_MAP = {
+  "LOGITECH": { color:"#00B140", text:"#ffffff" },
+  "ZOWIE":    { color:"#2C2C2C", text:"#ffffff" },
+  "HYUNDAI":  { color:"#002C5F", text:"#ffffff" },
+  "MAYSUN":   { color:"#6A0DAD", text:"#ffffff" },
+  "WINAMAX":  { color:"#C0392B", text:"#ffffff" },
+  "THETA":    { color:"#1C4B82", text:"#ffffff" },
+};
+
+function buildMarcasFromRows(rows) {
+  // Columns: Marca,Contenido,Canal,Total,Completados,Estado,Próximo Paso,Notas / Ideas
+  const grouped = {};
+  rows.forEach(r => {
+    const marca = (r["Marca"]||"").trim().toUpperCase();
+    if (!marca) return;
+    if (!grouped[marca]) grouped[marca] = [];
+    grouped[marca].push({
+      contenido: r["Contenido"]      || r["Contenido "] || "",
+      canal:     r["Canal"]          || "",
+      total:     parseInt(r["Total"])||0,
+      comp:      parseInt(r["Completados"])||0,
+      estado:    r["Estado"]         || "",
+      paso:      r["Próximo Paso"]   || r["Proximo Paso"] || r["Próximo Paso (Pendientes)"] || "",
+      notas:     r["Notas / Ideas"]  || r["Notas"] || "",
+    });
+  });
+  MARCAS_DATA = Object.entries(grouped).map(([marca, items]) => ({
+    marca,
+    color: MARCA_COLOR_MAP[marca]?.color || "#444",
+    text:  MARCA_COLOR_MAP[marca]?.text  || "#fff",
+    items,
+  }));
+}
+
+// ─── STATE (localStorage for status overrides) ───────────────────────────────
+function loadState() {
+  try {
+    const saved = localStorage.getItem("heretics_status");
+    if (saved) {
+      const map = JSON.parse(saved);
+      TASKS.forEach(t => { if (map[t.id] !== undefined) t.status = map[t.id]; });
+    }
+  } catch(e) {}
+}
+function saveState() {
+  try {
+    const map = {};
+    TASKS.forEach(t => map[t.id] = t.status);
+    localStorage.setItem("heretics_status", JSON.stringify(map));
+    localStorage.setItem("heretics_updated", new Date().toISOString());
+  } catch(e) {}
+}
+
+// ─── LOAD FROM SHEETS ────────────────────────────────────────────────────────
+function showLoader() {
+  document.getElementById("app").innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:16px">
+      <div style="width:36px;height:36px;border:3px solid #222;border-top-color:#F5C518;border-radius:50%;animation:spin 0.8s linear infinite"></div>
+      <div style="font-family:'Syne',sans-serif;font-size:13px;color:#555;letter-spacing:.06em">CARGANDO DESDE GOOGLE SHEETS...</div>
+    </div>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
+}
+
+function showError(msg) {
+  document.getElementById("app").innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:12px">
+      <div style="font-size:32px">⚠️</div>
+      <div style="font-family:'Syne',sans-serif;font-size:14px;color:#cc4444">${msg}</div>
+      <div style="font-size:12px;color:#555">Comprueba que la Sheet está publicada correctamente</div>
+      <button onclick="initData()" style="margin-top:8px;background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:10px 20px;color:#aaa;font-family:'Syne',sans-serif;font-size:12px;cursor:pointer">↻ Reintentar</button>
+    </div>`;
+}
+
+async function initData() {
+  showLoader();
+  try {
+    const [tareasText, marcasText] = await Promise.all([
+      fetchCSV(SHEET_TAREAS),
+      fetchCSV(SHEET_MARCAS),
+    ]);
+    buildTasksFromRows(parseCSV(tareasText));
+    buildMarcasFromRows(parseCSV(marcasText));
+    loadState();
+    render();
+  } catch(e) {
+    showError(e.message || "Error cargando datos");
+    console.error(e);
+  }
+}
+
+// MARCAS_DATA is now populated dynamically from Google Sheets via buildMarcasFromRows()
+
+const MARCA_STATUS_MAP = {
+  "Completado":   {cls:"s-done",    label:"Completado"},
+  "En progreso":  {cls:"s-editing", label:"En progreso"},
+  "Sin iniciar":  {cls:"s-nostart", label:"Sin iniciar"},
+  "✅ Completado":  {cls:"s-done",    label:"Completado"},
+  "🟡 En progreso": {cls:"s-editing", label:"En progreso"},
+  "🔴 Sin iniciar": {cls:"s-nostart", label:"Sin iniciar"},
+};
+
+const PASO_ICON_COLORS = {
+  "💡":{bg:"rgba(245,197,24,0.1)", color:"#c9a200"},
+  "📤":{bg:"rgba(80,130,255,0.1)", color:"#6699ff"},
+  "📋":{bg:"rgba(80,130,255,0.1)", color:"#6699ff"},
+  "👍":{bg:"rgba(50,190,210,0.1)", color:"#30c0cc"},
+  "✅":{bg:"rgba(60,200,100,0.1)", color:"#44cc66"},
+};
+
+function progressBar(comp, total) {
+  const pct = total > 0 ? Math.round((comp/total)*100) : 0;
+  const barColor = pct===100 ? "#44cc66" : pct>0 ? "#F5C518" : "#333";
+  return `<div style="display:flex;align-items:center;gap:8px">
+    <div style="width:56px;height:4px;background:#2a2a2a;border-radius:2px;overflow:hidden;flex-shrink:0">
+      <div style="width:${pct}%;height:100%;background:${barColor};border-radius:2px"></div>
+    </div>
+    <span style="font-size:11px;color:#666;white-space:nowrap">${comp}/${total}</span>
+  </div>`;
+}
+
+function renderMarcas() {
+  let html = `<div style="padding:0 0 40px">`;
+  for (const m of MARCAS_DATA) {
+    const totalItems = m.items.reduce((s,i)=>s+i.total,0);
+    const totalComp  = m.items.reduce((s,i)=>s+i.comp,0);
+    const pct        = totalItems>0 ? Math.round((totalComp/totalItems)*100) : 0;
+    const sinIniciar = m.items.filter(i=>i.estado==="🔴 Sin iniciar").length;
+    const enProg     = m.items.filter(i=>i.estado==="🟡 En progreso").length;
+
+    html += `<div style="margin-bottom:3px">
+      <div style="background:${m.color};padding:0 24px;height:52px;display:flex;align-items:center;gap:14px;cursor:pointer"
+           onclick="toggleMarca('${m.marca}')">
+        <span style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:700;font-size:28px;color:${m.text};opacity:0.85;line-height:1;min-width:32px">${m.items.length}</span>
+        <span style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:${m.text};margin-right:16px">${m.marca}</span>
+        <div style="width:1px;height:18px;background:rgba(255,255,255,0.25);margin-right:14px"></div>
+        <span style="font-size:11px;color:${m.text};opacity:0.7;font-family:'DM Sans',sans-serif">${totalComp}/${totalItems} completados · ${pct}%</span>
+        <div style="display:flex;gap:6px;margin-left:auto">
+          ${enProg ? `<span style="font-size:10px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:700;padding:3px 8px;border-radius:3px;background:rgba(0,0,0,0.2);color:${m.text}">🟡 ${enProg} en progreso</span>` : ""}
+          ${sinIniciar ? `<span style="font-size:10px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:700;padding:3px 8px;border-radius:3px;background:rgba(0,0,0,0.2);color:${m.text}">🔴 ${sinIniciar} sin iniciar</span>` : ""}
+        </div>
+        <span style="color:rgba(255,255,255,0.4);font-size:10px;margin-left:12px;transition:transform .2s" id="mchev-${m.marca}">▶</span>
+      </div>
+      <div id="msec-${m.marca}">
+        <table class="tasks-table">
+          <thead><tr>
+            <th style="width:26%">CONTENIDO</th>
+            <th style="width:12%">CANAL</th>
+            <th style="width:11%">PROGRESO</th>
+            <th style="width:13%">ESTADO</th>
+            <th style="width:22%">PRÓXIMO PASO</th>
+            <th>NOTAS / IDEAS</th>
+          </tr></thead>
+          <tbody>${m.items.map((item,idx)=>{
+            const sb = MARCA_STATUS_MAP[item.estado]||{cls:"s-nostart",label:item.estado};
+            const icon = item.paso ? item.paso[0] : "";
+            const ps = PASO_ICON_COLORS[icon]||{bg:"rgba(255,255,255,0.06)",color:"#888"};
+            const rowBg = idx%2===0 ? "#0a0a0a" : "#1a1a1a";
+            return `<tr style="background:${rowBg}">
+              <td><div style="font-size:13px;font-weight:500;color:#f0f0f0">${item.contenido}</div></td>
+              <td><span style="font-size:11px;color:#888">${item.canal}</span></td>
+              <td>${progressBar(item.comp,item.total)}</td>
+              <td><span class="badge ${sb.cls}" style="font-size:10px">${sb.label}</span></td>
+              <td><span class="badge" style="background:${ps.bg};color:${ps.color};font-size:10px;white-space:normal;line-height:1.3;max-width:200px">${item.paso}</span></td>
+              <td><span style="font-size:14px;color:#e0e0e0;line-height:1.4">${item.notas}</span></td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function toggleMarca(marca) {
+  const sec  = document.getElementById(`msec-${marca}`);
+  const chev = document.getElementById(`mchev-${marca}`);
+  if (!sec) return;
+  const open = sec.style.display !== "none";
+  sec.style.display = open ? "none" : "block";
+  if (chev) chev.style.transform = open ? "rotate(0deg)" : "rotate(90deg)";
+}
+
+// Log
+let LOG = JSON.parse(localStorage.getItem("heretics_log") || "[]");
+function addLog(task, oldStatus, newStatus) {
+  LOG.unshift({ date: new Date().toISOString(), task: task.name, disc: task.disc, resp: task.resp, from: oldStatus, to: newStatus });
+  if (LOG.length > 200) LOG = LOG.slice(0, 200);
+  localStorage.setItem("heretics_log", JSON.stringify(LOG));
+}
+
+// State
+let currentView = "dashboard";
+let filterDisc = "";
+let filterPrio = "";
+let filterResp = "";
+let searchQ = "";
+
+function activeTasks() { return TASKS.filter(t => t.status !== "Completa"); }
+function doneTasks()   { return TASKS.filter(t => t.status === "Completa"); }
+
+function statusBadge(status) {
+  const s = STATUS_MAP[status] || { cls:"s-nostart", label:status };
+  return `<span class="badge ${s.cls}">${s.label}</span>`;
+}
+function prioBadge(prio) {
+  const p = PRIO_MAP[prio] || { cls:"p-low", label:prio };
+  return `<span class="badge ${p.cls}">${p.label}</span>`;
+}
+function deadlineEl(dl, status) {
+  if (!dl) return `<span class="dl-empty">—</span>`;
+  const d = parseDate(dl);
+  const urgent = d && d >= today && d <= nextWeek && status !== "Completa";
+  return `<span class="${urgent ? 'dl-urgent' : 'dl-normal'}">${fmtDate(d)}</span>`;
+}
+function respEl(resp) {
+  if (!resp) return `<span class="dl-empty">—</span>`;
+  const parts = resp.split("/").map(s=>s.trim()).filter(Boolean);
+  return parts.map(p => {
+    const init = p.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2);
+    return `<span class="resp-avatar" title="${p}">${init}</span>`;
+  }).join("");
+}
+
+function statusOptions(currentStatus) {
+  return Object.keys(STATUS_MAP).map(s =>
+    `<option value="${s}" ${s===currentStatus?"selected":""}>${STATUS_MAP[s].label}</option>`
+  ).join("");
+}
+
+function makeSelect(task) {
+  const s = STATUS_MAP[task.status] || STATUS_MAP["No iniciada"];
+  return `<select class="status-sel badge ${s.cls}" data-id="${task.id}" onchange="changeStatus(this)">
+    ${statusOptions(task.status)}
+  </select>`;
+}
+
+function changeStatus(el) {
+  const id = parseInt(el.dataset.id);
+  const task = TASKS.find(t => t.id === id);
+  if (!task) return;
+  const oldStatus = task.status;
+  task.status = el.value;
+  addLog(task, oldStatus, task.status);
+  saveState();
+  render();
+}
+
+function taskRow(task, showDisc=false) {
+  const disc = DISCIPLINES[task.disc] || { color:"#888", text:"#333" };
+  return `<tr class="${task.status==='Completa'?'done':''}">
+    ${showDisc ? `<td><span class="badge" style="background:${disc.color}22;color:${disc.text}">${task.disc}</span></td>` : ""}
+    <td><div class="task-name">${task.name}</div></td>
+    <td>${respEl(task.resp)}</td>
+    <td>${prioBadge(task.prio)}</td>
+    <td>${makeSelect(task)}</td>
+    <td><span class="fmt">${task.fmt||"—"}</span></td>
+    <td>${deadlineEl(task.deadline, task.status)}</td>
+    <td><div class="task-notes-col">${task.notes || '<span style="color:#333">—</span>'}</div></td>
+  </tr>`;
+}
+
+function renderAll() {
+  const discs = Object.keys(DISCIPLINES);
+  const totalActive = activeTasks().length;
+  const alta = activeTasks().filter(t=>t.prio==="🔴 Alta").length;
+  const semana = activeTasks().filter(t=>isUrgent(t.deadline)).length;
+  const done = doneTasks().length;
+
+  return `
+  <div class="kpi-strip">
+    <div class="kpi"><div class="kpi-label">Activas</div><div class="kpi-value">${totalActive}</div></div>
+    <div class="kpi"><div class="kpi-label">Completadas</div><div class="kpi-value gold">${done}</div></div>
+    <div class="kpi"><div class="kpi-label">Alta prioridad</div><div class="kpi-value accent">${alta}</div></div>
+    <div class="kpi"><div class="kpi-label">Esta semana</div><div class="kpi-value">${semana}</div><div class="kpi-sub">con deadline</div></div>
+  </div>
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">&#9998;</span>
+      <input type="text" placeholder="Buscar tarea..." id="search-input" value="${searchQ}" oninput="onSearch(this.value)" autocomplete="off">
+    </div>
+    <select onchange="onFilterDisc(this.value)">
+      <option value="">Todas las disciplinas</option>
+      ${discs.map(d=>`<option value="${d}" ${filterDisc===d?"selected":""}>${d}</option>`).join("")}
+    </select>
+    <select onchange="onFilterPrio(this.value)">
+      <option value="">Todas las prioridades</option>
+      ${Object.keys(PRIO_MAP).map(p=>`<option value="${p}" ${filterPrio===p?"selected":""}>${PRIO_MAP[p].label}</option>`).join("")}
+    </select>
+  </div>
+  <main><div id="sections-container"></div></main>`;
+}
+
+function renderWeek() {
+  const tasks = activeTasks().filter(t => isUrgent(t.deadline));
+  tasks.sort((a,b) => parseDate(a.deadline) - parseDate(b.deadline));
+
+  let html = `<div style="padding:16px 24px 8px"><div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:600;letter-spacing:.07em;color:var(--text3);text-transform:uppercase;margin-bottom:16px">${tasks.length} tarea${tasks.length!==1?"s":""} con deadline esta semana</div>`;
+
+  if (!tasks.length) {
+    html += `<div class="week-empty">Sin deadlines esta semana ✓</div>`;
+  } else {
+    for (const t of tasks) {
+      const disc = DISCIPLINES[t.disc] || {};
+      html += `<div class="week-item urgent">
+        <div>
+          <div class="week-date">${fmtDate(parseDate(t.deadline))}</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">${t.disc}</div>
+        </div>
+        <div class="week-info">
+          <div class="task-name">${t.name}</div>
+          <div style="margin-top:4px;display:flex;gap:6px;align-items:center">
+            ${prioBadge(t.prio)}
+            ${statusBadge(t.status)}
+            ${t.resp ? `<span style="font-size:11px;color:var(--text3)">${t.resp}</span>` : ""}
+          </div>
+          ${t.notes ? `<div class="task-notes" style="margin-top:4px">${t.notes}</div>` : ""}
+        </div>
+        <div>${makeSelect(t)}</div>
+      </div>`;
+    }
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderDashboard() {
+  const active = activeTasks();
+  const done = doneTasks();
+
+  // Next 14 days deadlines
+  const soon = active
+    .filter(t => { const d = parseDate(t.deadline); return d && d >= today; })
+    .sort((a,b) => parseDate(a.deadline) - parseDate(b.deadline))
+    .slice(0, 8);
+
+  // Blocked / stalled: no deadline, alta prioridad, not recently changed
+  const alta = active.filter(t => t.prio === "🔴 Alta").sort((a,b) => {
+    const p = {"En curso guión":0,"Falta grabar":1,"Falta editar":2,"Falta validación":3,"No iniciada":4,"Tareas anuales":5};
+    return (p[a.status]||9)-(p[b.status]||9);
+  });
+
+  // Random task
+  const randomIdx = Math.floor(Math.random() * active.length);
+  const randomTask = active[randomIdx];
+
+  return `
+  <div style="padding:20px 24px 40px">
+
+    <!-- TOP ROW: 3 stat pills -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 20px;display:flex;align-items:center;gap:16px">
+        <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:42px;font-weight:700;color:#f0f0f0;line-height:1">${active.length}</div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:#f0f0f0;font-family:'Syne',sans-serif">Tareas activas</div>
+          <div style="font-size:11px;color:#666;margin-top:2px">${done.length} completadas</div>
+        </div>
+      </div>
+      <div style="background:rgba(232,25,44,0.08);border:1px solid rgba(232,25,44,0.2);border-radius:10px;padding:16px 20px;display:flex;align-items:center;gap:16px">
+        <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:42px;font-weight:700;color:#E8192C;line-height:1">${alta.length}</div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:#f0f0f0;font-family:'Syne',sans-serif">Alta prioridad</div>
+          <div style="font-size:11px;color:#666;margin-top:2px">pendientes ahora</div>
+        </div>
+      </div>
+      <div style="background:rgba(245,197,24,0.06);border:1px solid rgba(245,197,24,0.2);border-radius:10px;padding:16px 20px;display:flex;align-items:center;gap:16px">
+        <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:42px;font-weight:700;color:var(--gold);line-height:1">${soon.length}</div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:#f0f0f0;font-family:'Syne',sans-serif">Con deadline</div>
+          <div style="font-size:11px;color:#666;margin-top:2px">próximos 14 días</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+
+      <!-- PROXIMOS DEADLINES -->
+      <div class="dash-card">
+        <h3 style="color:#ccc;margin-bottom:16px">Próximos deadlines</h3>
+        ${soon.length === 0
+          ? `<div style="color:#555;font-size:12px;padding:12px 0">Sin deadlines programados próximamente.</div>`
+          : soon.map(t => {
+              const d = parseDate(t.deadline);
+              const diffDays = Math.ceil((d - today) / 86400000);
+              const disc = DISCIPLINES[t.disc]||{color:"#888",text:"#333"};
+              const urgentColor = diffDays <= 3 ? "#E8192C" : diffDays <= 7 ? "#F5C518" : "#aaa";
+              return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+                <div style="min-width:36px;text-align:center">
+                  <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:${urgentColor};line-height:1">${String(d.getDate()).padStart(2,"0")}</div>
+                  <div style="font-size:9px;color:#555;text-transform:uppercase">${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]}</div>
+                </div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12px;font-weight:500;color:#f0f0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.name}</div>
+                  <div style="font-size:10px;color:#555;margin-top:1px">${t.resp||"Sin asignar"}</div>
+                </div>
+                <span class="badge" style="background:${disc.color}22;color:${disc.text};font-size:9px;flex-shrink:0">${t.disc}</span>
+              </div>`;
+            }).join("")
+        }
+      </div>
+
+      <!-- ALTA PRIORIDAD AHORA -->
+      <div class="dash-card">
+        <h3 style="color:#ccc;margin-bottom:16px">Alta prioridad — en curso</h3>
+        ${alta.length === 0
+          ? `<div style="color:#555;font-size:12px;padding:12px 0">Sin tareas de alta prioridad activas.</div>`
+          : alta.slice(0,8).map(t => {
+              const sb = STATUS_MAP[t.status]||{cls:"s-nostart",label:t.status};
+              const disc = DISCIPLINES[t.disc]||{color:"#888",text:"#333"};
+              return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+                <div style="width:3px;align-self:stretch;background:#E8192C;border-radius:2px;flex-shrink:0"></div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12px;font-weight:500;color:#f0f0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.name}</div>
+                  <div style="font-size:10px;color:#555;margin-top:1px">${t.resp||"Sin asignar"}</div>
+                </div>
+                <span class="badge ${sb.cls}" style="font-size:9px;flex-shrink:0">${sb.label}</span>
+              </div>`;
+            }).join("")
+        }
+      </div>
+    </div>
+
+    <!-- RANDOM TASK PICKER -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <h3 style="font-family:'Syne',sans-serif;font-size:11px;font-weight:600;letter-spacing:.07em;color:#888;text-transform:uppercase">¿Por dónde empiezo? — tarea aleatoria</h3>
+        <button onclick="pickRandom()" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 12px;color:#aaa;font-size:11px;font-family:'Syne',sans-serif;font-weight:600;letter-spacing:.04em;cursor:pointer">
+          OTRA ↻
+        </button>
+      </div>
+      <div id="random-task-card">
+        ${randomTask ? renderRandomCard(randomTask) : '<div style="color:#555">Sin tareas activas.</div>'}
+      </div>
+    </div>
+
+    <!-- RESUMEN DE MARCAS -->
+    <div class="dash-card" style="margin-top:18px">
+      <h3 style="color:#ccc;margin-bottom:18px">Resumen por marca</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+        ${MARCAS_DATA.map(m => {
+          const totalItems = m.items.reduce((s,i)=>s+i.total,0);
+          const totalComp  = m.items.reduce((s,i)=>s+i.comp,0);
+          const pct = totalItems>0 ? Math.round((totalComp/totalItems)*100) : 0;
+          const sinIniciar = m.items.filter(i=>i.estado==="🔴 Sin iniciar").length;
+          const enProg = m.items.filter(i=>i.estado==="🟡 En progreso").length;
+          const barColor = pct===100 ? "#44cc66" : pct>0 ? "#F5C518" : "#2a2a2a";
+          return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+            <div style="background:${m.color};padding:10px 16px;display:flex;align-items:center;justify-content:space-between">
+              <span style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:700;font-size:13px;color:${m.text};letter-spacing:.05em">${m.marca}</span>
+              <span style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:700;font-size:20px;color:${m.text};opacity:.9">${pct}%</span>
+            </div>
+            <div style="padding:14px 16px">
+              <div style="width:100%;height:5px;background:#222;border-radius:3px;overflow:hidden;margin-bottom:10px">
+                <div style="width:${pct}%;height:100%;background:${barColor};border-radius:3px"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:#888;margin-bottom:8px">
+                <span><span style="color:#f0f0f0;font-weight:600">${totalComp}</span>/${totalItems} completados</span>
+                <span>${m.items.length} formatos</span>
+              </div>
+              ${enProg||sinIniciar ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${enProg ? `<span class="badge s-editing" style="font-size:11px">🟡 ${enProg} en progreso</span>` : ""}
+                ${sinIniciar ? `<span class="badge s-nostart" style="font-size:11px">🔴 ${sinIniciar} sin iniciar</span>` : ""}
+              </div>` : ""}
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+  </div>`;
+}
+
+function renderRandomCard(t) {
+  const disc = DISCIPLINES[t.disc]||{color:"#888",text:"#333"};
+  const pb = PRIO_MAP[t.prio]||{cls:"p-low",label:t.prio};
+  const sb = STATUS_MAP[t.status]||{cls:"s-nostart",label:t.status};
+  return `<div style="display:flex;align-items:center;gap:16px">
+    <div style="width:4px;height:48px;border-radius:2px;flex-shrink:0;background:${disc.color}"></div>
+    <div style="flex:1">
+      <div style="font-size:16px;font-weight:600;color:#f0f0f0;margin-bottom:6px">${t.name}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="badge" style="background:${disc.color}22;color:${disc.text}">${t.disc}</span>
+        <span class="badge ${pb.cls}">${pb.label}</span>
+        <span class="badge ${sb.cls}">${sb.label}</span>
+        ${t.resp ? `<span style="font-size:11px;color:#666">${t.resp}</span>` : ""}
+      </div>
+      ${t.notes ? `<div style="font-size:12px;color:#555;margin-top:8px">${t.notes}</div>` : ""}
+    </div>
+  </div>`;
+}
+
+function pickRandom() {
+  const active = activeTasks();
+  if (!active.length) return;
+  const t = active[Math.floor(Math.random()*active.length)];
+  const el = document.getElementById("random-task-card");
+  if (el) el.innerHTML = renderRandomCard(t);
+}
+
+function renderResp() {
+  const resps = ["Diego","Albert","Carlos","Pazo","Iago"];
+  let html = `<div style="padding:16px 24px">`;
+
+  for (const r of resps) {
+    const tasks = activeTasks().filter(t => t.resp.toLowerCase().includes(r.toLowerCase()));
+    if (!tasks.length) continue;
+    const alta = tasks.filter(t=>t.prio==="🔴 Alta").length;
+    const sem = tasks.filter(t=>isUrgent(t.deadline)).length;
+    const init = r.slice(0,2).toUpperCase();
+
+    tasks.sort((a,b) => {
+      const p = {"🔴 Alta":0,"🟡 Media":1,"🟢 Baja":2};
+      return (p[a.prio]||9)-(p[b.prio]||9);
+    });
+
+    html += `<div class="resp-section">
+      <div class="resp-header">
+        <div class="resp-avatar-big">${init}</div>
+        <div>
+          <div class="resp-name">${r}</div>
+          <div class="resp-meta">${tasks.length} tareas activas${alta?` · <span style="color:#E8192C">${alta} alta prioridad</span>`:""}${sem?` · <span style="color:var(--gold)">⚡ ${sem} esta semana</span>`:""}</div>
+        </div>
+      </div>
+      <div class="resp-tasks">
+        <table class="tasks-table">
+          <thead><tr>
+            <th style="width:120px">DISCIPLINA</th>
+            <th>TAREA</th>
+            <th style="width:110px">PRIORIDAD</th>
+            <th style="width:160px">ESTADO</th>
+            <th style="width:90px">DEADLINE</th>
+          </tr></thead>
+          <tbody>${tasks.map(t=>{
+            const disc = DISCIPLINES[t.disc]||{color:"#888",text:"#333"};
+            return `<tr>
+              <td><span class="badge" style="background:${disc.color};color:#1a1a1a;font-weight:700;font-size:12px">${t.disc}</span></td>
+              <td><div class="task-name">${t.name}</div>${t.notes?`<div class="task-notes">${t.notes}</div>`:""}</td>
+              <td>${prioBadge(t.prio)}</td>
+              <td>${makeSelect(t)}</td>
+              <td>${deadlineEl(t.deadline, t.status)}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderDone() {
+  const tasks = doneTasks();
+  if (!tasks.length) return `<div class="week-empty">No hay tareas completadas todavía.</div>`;
+
+  const byDisc = {};
+  tasks.forEach(t => { if (!byDisc[t.disc]) byDisc[t.disc]=[]; byDisc[t.disc].push(t); });
+
+  let html = `<div style="padding:16px 24px">
+  <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:600;letter-spacing:.07em;color:var(--text3);text-transform:uppercase;margin-bottom:16px">${tasks.length} tareas completadas</div>`;
+
+  for (const [disc, dtasks] of Object.entries(byDisc)) {
+    const d = DISCIPLINES[disc]||{color:"#888",text:"#333"};
+    html += `<div style="margin-bottom:16px">
+      <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.06em;color:${d.color};margin-bottom:8px;display:flex;align-items:center;gap:8px">
+        <span style="width:8px;height:8px;background:${d.color};border-radius:2px;display:inline-block"></span>
+        ${disc.toUpperCase()}
+      </div>
+      <table class="tasks-table">
+        <thead><tr><th>TAREA</th><th>RESP.</th><th>FORMATO</th></tr></thead>
+        <tbody>${dtasks.map(t=>`<tr class="done">
+          <td><div class="task-name">${t.name}</div></td>
+          <td>${respEl(t.resp)}</td>
+          <td><span class="fmt">${t.fmt||"—"}</span></td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderLog() {
+  if (!LOG.length) return `<div class="week-empty">Sin entradas en el historial todavía. Los cambios de estado se registran aquí automáticamente.</div>`;
+
+  return `<div style="padding:16px 24px">
+    <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:600;letter-spacing:.07em;color:var(--text3);text-transform:uppercase;margin-bottom:12px">${LOG.length} entradas</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      ${LOG.map(l=>{
+        const d = new Date(l.date);
+        const dateStr = `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+        const isDone = l.to==="Completa";
+        const cls = isDone ? "lc-done" : "lc-added";
+        return `<div class="log-row">
+          <span class="log-date">${dateStr}</span>
+          <span class="log-task">${l.task}</span>
+          <span class="log-who">${l.resp||"—"}</span>
+          <span class="log-change ${cls}">${l.from} → ${l.to}</span>
+        </div>`;
+      }).join("")}
+    </div>
+  </div>`;
+}
+
+function toggleSection(discKey) {
+  const sec = document.getElementById(`sec-${discKey}`);
+  const chev = document.getElementById(`chev-${discKey}`);
+  if (!sec) return;
+  sec.classList.toggle("open");
+  chev.classList.toggle("open");
+}
+
+function onSearch(v) { searchQ = v.toLowerCase(); renderSections(); }
+function onFilterDisc(v) { filterDisc = v; renderSections(); }
+function onFilterPrio(v) { filterPrio = v; renderSections(); }
+
+function renderSections() {
+  const container = document.getElementById("sections-container");
+  if (!container) return;
+  const discs = Object.keys(DISCIPLINES);
+  let active = activeTasks();
+  if (searchQ) active = active.filter(t => t.name.toLowerCase().includes(searchQ) || t.notes.toLowerCase().includes(searchQ) || t.resp.toLowerCase().includes(searchQ));
+  if (filterDisc) active = active.filter(t => t.disc === filterDisc);
+  if (filterPrio) active = active.filter(t => t.prio === filterPrio);
+
+  let html = "";
+  for (const disc of discs) {
+    const discTasks = active.filter(t => t.disc === disc);
+    if (!discTasks.length) continue;
+    const d = DISCIPLINES[disc];
+    const allDisc = activeTasks().filter(t=>t.disc===disc);
+    const doneDisc = doneTasks().filter(t=>t.disc===disc);
+    const active_d = allDisc.length;
+    const done_d = doneDisc.length;
+    const urgentDisc = allDisc.filter(t=>isUrgent(t.deadline));
+    const altaDisc = allDisc.filter(t=>t.prio==="🔴 Alta");
+    const key = disc.replace(/\s/g,'_');
+
+    html += `<div class="section">
+      <div class="section-header" style="background:${d.color}" onclick="toggleSection('${key}')">
+        <span class="section-count" style="color:${d.text}">${active_d}</span>
+        <span class="section-name" style="color:${d.text}">${disc}</span>
+        <span class="section-sep"></span>
+        <span class="section-stats" style="color:${d.text}">${done_d} completadas</span>
+        <div class="section-alerts">
+          ${urgentDisc.length ? `<span class="section-alert" style="color:${d.text}">⚡ ${urgentDisc.length} esta semana</span>` : ""}
+          ${altaDisc.length ? `<span class="section-alert" style="color:${d.text}">● ${altaDisc.length} alta prioridad</span>` : ""}
+        </div>
+        <span class="section-chevron open" id="chev-${key}">▶</span>
+      </div>
+      <div class="section-tasks open" id="sec-${key}">
+        <table class="tasks-table">
+          <thead><tr>
+            <th style="width:22%">TAREA</th>
+            <th style="width:8%">RESP.</th>
+            <th style="width:10%">PRIORIDAD</th>
+            <th style="width:13%">ESTADO</th>
+            <th style="width:9%">FORMATO</th>
+            <th style="width:8%">DEADLINE</th>
+            <th>NOTAS</th>
+          </tr></thead>
+          <tbody>${discTasks.map(t=>taskRow(t)).join("")}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+  container.innerHTML = html;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (currentView==="all") {
+    app.innerHTML = renderAll();
+    renderSections();
+  }
+  else if (currentView==="week")      app.innerHTML = renderWeek();
+  else if (currentView==="dashboard") app.innerHTML = renderDashboard();
+  else if (currentView==="resp")      app.innerHTML = renderResp();
+  else if (currentView==="marcas")    app.innerHTML = renderMarcas();
+  else if (currentView==="done")      app.innerHTML = renderDone();
+  else if (currentView==="log")       app.innerHTML = renderLog();
+  updateTabBadges();
+  updateLastUpdated();
+}
+
+function updateTabBadges() {
+  const map = {
+    "all": activeTasks().length,
+    "week": activeTasks().filter(t=>isUrgent(t.deadline)).length,
+    "done": doneTasks().length,
+  };
+  document.querySelectorAll(".tab").forEach(t => {
+    const v = t.dataset.view;
+    const existing = t.querySelector(".tab-badge");
+    if (existing) existing.remove();
+    if (map[v] !== undefined) {
+      t.innerHTML += `<span class="tab-badge">${map[v]}</span>`;
+    }
+  });
+}
+
+function updateLastUpdated() {
+  const el = document.getElementById("last-updated");
+  const saved = localStorage.getItem("heretics_updated");
+  if (saved && el) {
+    const d = new Date(saved);
+    el.textContent = `Actualizado ${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  }
+}
+
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    currentView = t.dataset.view;
+    render();
+  });
+});
+
+initData();
+</script>
+</body>
+</html>
